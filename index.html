@@ -118,6 +118,13 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .cupon .sello{position:absolute;right:18px;bottom:14px;border:3px solid var(--oro);color:var(--oro);padding:2px 9px;font:800 13px var(--serif);letter-spacing:.1em;border-radius:6px;transform:rotate(-14deg);animation:sella .5s 1.2s both}
 @keyframes sella{from{transform:rotate(-14deg) scale(2.6);opacity:0}}
+.hoja{position:relative;overflow:hidden}
+.hoja .flota{display:block;max-width:150px;max-height:150px;margin:0 auto 12px;animation:flota 3s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-10px) rotate(3deg)}}
+.hoja .inf{display:block;text-align:center;font-size:56px;line-height:1.1;margin-bottom:6px;color:var(--rojo);animation:latinf 2.4s ease-in-out infinite}
+@keyframes latinf{50%{transform:scale(1.15);text-shadow:0 0 14px rgba(195,32,44,.55)}}
+.hoja .cor{position:absolute;bottom:-20px;color:var(--rojo);opacity:0;pointer-events:none;animation:sube 4.2s linear infinite}
+@keyframes sube{15%{opacity:.7}to{transform:translateY(-340px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -164,6 +171,7 @@ const REGALOS = {
   2:{tipo:"carta", x:"En estas fechas decembrinas, voy a hacer todo lo posible para que te la pases de lo mejor mi vida, en estas fechas de diciembre te preparé varias sorpresas y varios sitios a los que vamos a visitar, quiero que esta Navidad la pases de lo mejor mi amoor, te amoo mi niña hermosa.\n\nSanti"},
   3:{tipo:"caja", x:"Tu regalo te espera afuera de Cruz Rosa 🎁"},
   5:{tipo:"cupon", antes:"El día de hoy tu regalo es un cupón de", monto:"$200", despues:"para el baño de Cookies 🐾"},
+  6:{tipo:"carta", inf:true, img:"", x:"Solo tengo un deseo esta Navidad.\nQue nuestro amor dure toda la eternidad."},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -257,7 +265,12 @@ function sobre(e,r){
   s.onclick=()=>{ if(s.classList.contains("abre")) return; s.classList.add("abre"); n.remove();
     setTimeout(()=>{ e.innerHTML="";
       if(r.tipo==="cupon"){ const k=document.createElement("div"); k.className="cupon"; k.innerHTML='<i></i><i class="d"></i><small>CUPÓN DE REGALO</small><p></p><div class="monto"></div><p></p><span class="sello">VÁLIDO</span>'; const ps=k.querySelectorAll("p"); ps[0].textContent=r.antes; k.querySelector(".monto").textContent=r.monto; ps[1].textContent=r.despues; e.appendChild(k); return; }
-      const h=document.createElement("div"); h.className="hoja"; h.textContent=r.x; e.appendChild(h); },1600); };
+      const h=document.createElement("div"); h.className="hoja";
+      if(r.img){ const im=new Image(); im.src=r.img; im.alt=""; im.className="flota"; h.appendChild(im); }
+      if(r.inf){ const f=document.createElement("span"); f.className="inf"; f.textContent="∞"; h.appendChild(f); }
+      const t=document.createElement("span"); t.textContent=r.x; h.appendChild(t);
+      if(r.inf) for(let i=0;i<6;i++){ const c=document.createElement("span"); c.className="cor"; c.textContent="♥"; c.style.left=(8+i*16)+"%"; c.style.animationDelay=(i*.7)+"s"; h.appendChild(c); }
+      e.appendChild(h); },1600); };
 }
 function caja(e,texto){
   const g=document.createElement("div"); g.className="regalo";
