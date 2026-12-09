@@ -138,6 +138,12 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 .cuenta{text-align:center;animation:entra .6s cubic-bezier(.3,1.3,.5,1)}
 .cuenta small{display:block;letter-spacing:.2em;font-size:12px;font-weight:700;color:var(--rojo)}
 .cuenta b{display:block;font-size:72px;line-height:1.05;font-weight:800;color:var(--vino)}
+#pino{position:fixed;inset:0;z-index:80;display:none;background:#050914}
+#pino.on{display:block}
+#cv{display:block;width:100%;height:100%}
+#pcerrar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
+#ptxt{position:absolute;left:0;right:0;top:68%;padding:0 26px;text-align:center;color:var(--crema);font:italic 500 clamp(20px,5vw,30px)/1.55 var(--serif);text-shadow:0 2px 14px #000;white-space:pre-line}
+@media (min-width:800px){#ptxt{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px;text-align:left;padding:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -166,6 +172,7 @@ header em{display:block;margin-top:10px;color:var(--oro)}
   <p class="t" id="cX"></p><div class="firma" id="cS"></div>
   <button id="cerrar">Cerrar</button>
 </div></div>
+<div id="pino"><canvas id="cv"></canvas><button id="pcerrar" aria-label="Cerrar">✕</button><div id="ptxt"></div></div>
 <div id="aviso" role="status"></div>
 
 <script>
@@ -186,6 +193,7 @@ const REGALOS = {
   5:{tipo:"cupon", antes:"El día de hoy tu regalo es un cupón de", monto:"$200", despues:"para el baño de Cookies 🐾"},
   6:{tipo:"carta", inf:true, img:"", x:"Solo tengo un deseo esta Navidad.\nQue nuestro amor dure toda la eternidad."},
   7:{tipo:"arbol", x:"Falta menos para Navidad, pero yo ya tengo el mejor regalo del mundo y eres tú, mi niña hermosa. Que te vaya muy bien hoy en este inicio de semana, te amoo.\n\nSanti"},
+  9:{tipo:"pino", x:"Mi amor, espero que tengas un bonito día.\nDisfruta tu desayuno.\nTe amo mucho, mi amor."},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -235,6 +243,7 @@ function abrir(d,b){
     return;
   }
   const r = REGALOS[d] || REGALO_BASE;
+  if(r.tipo==="pino"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } pino(r); return; }
   $("cT").textContent = r.t;
   $("cF").textContent = d + " de " + MESES_TXT;
   $("cX").textContent = r.x;
@@ -289,6 +298,71 @@ function arbol(e,r){
     const h=document.createElement("div"); h.className="hoja"; h.textContent=r.x; e.appendChild(h);
     $("carta").scrollTo({top:99999,behavior:"smooth"});
   },5600);
+}
+let pinoId=0, pinoRaf=0, pinoMontar=null;
+function cerrarPino(){ pinoId++; pinoMontar=null; cancelAnimationFrame(pinoRaf); $("pino").classList.remove("on"); }
+$("pcerrar").onclick=cerrarPino;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarPino(); });
+window.addEventListener("resize",()=>{ if(pinoMontar) pinoMontar(); });
+function pino(r){
+  const id=++pinoId, ov=$("pino"), cv=$("cv"), ctx=cv.getContext("2d"), tx=$("ptxt");
+  ov.classList.add("on"); tx.textContent="";
+  const rnd=(a,b)=>a+Math.random()*(b-a), cl=(x)=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3);
+  const t0=performance.now(); let W,H,dpr,off,cell,cx,top,gy,tree,lights,stars,snow,gifts,typed=false;
+  const GLYPH="#%&*+=@8x", LUCES=["#ffe9a8","#ff7b7b","#86c9ff","#ffa6e7","#ffffff"];
+  function montar(){
+    dpr=Math.min(window.devicePixelRatio||1,2); W=ov.clientWidth; H=ov.clientHeight;
+    cv.width=W*dpr; cv.height=H*dpr;
+    const wide=W>=800; cell=wide?10:8; cx=wide?W*.33:W/2;
+    const th=H*(wide?.74:.5); top=H*.1; const bot=top+th; gy=bot+cell*3.5;
+    const hw=wide?Math.min(W*.2,th*.34):Math.min(W*.38,th*.38), rows=Math.floor(th/cell);
+    tree=[]; 
+    for(let i=0;i<rows;i++){ const yn=i/rows, h=hw*(.06+.94*yn)*(.8+.2*((yn*5)%1)), y=top+i*cell;
+      for(let x=cx-h;x<=cx+h;x+=cell){ const adorno=Math.random()<.06;
+        tree.push({x,y,ch:adorno?"o":GLYPH[Math.floor(Math.random()*GLYPH.length)],c:adorno?(Math.random()<.5?"#d33a3a":"#e3b95a"):`hsl(${rnd(125,150)},${rnd(35,55)}%,${rnd(20,40)}%)`}); } }
+    for(let i=0;i<3;i++) for(let k=-1;k<=1;k++) tree.push({x:cx+k*cell,y:bot+i*cell,ch:"H",c:"#6b3b1e"});
+    off=document.createElement("canvas"); off.width=W*dpr; off.height=H*dpr;
+    const o=off.getContext("2d"); o.setTransform(dpr,0,0,dpr,0,0); o.font=`${cell*1.15}px "Courier New",monospace`; o.textAlign="center"; o.textBaseline="middle";
+    tree.forEach(c=>{ o.fillStyle=c.c; o.fillText(c.ch,c.x,c.y); });
+    const body=tree.filter(c=>c.ch!=="H");
+    lights=Array.from({length:190},()=>{ const c=body[Math.floor(Math.random()*body.length)]; return {x:c.x,y:c.y,c:LUCES[Math.floor(Math.random()*LUCES.length)],ph:rnd(0,6.3),sp:rnd(1.5,4)}; });
+    stars=Array.from({length:110},()=>({x:rnd(0,W),y:rnd(0,H*.85),r:rnd(.5,1.5),ph:rnd(0,6.3)}));
+    snow=Array.from({length:70},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1,2.4),vy:rnd(18,50),vx:rnd(-8,8)}));
+    gifts=[-.9,-.55,-.2,.2,.55,.9].map((f,i)=>{ const w=4+Math.floor(Math.random()*3), h=4+Math.floor(Math.random()*3);
+      return {x:cx+f*hw-w*cell/2,w,h,rc:Math.floor(w/2),rr:Math.floor(h/3),col:`hsl(${[350,45,210,140,300,20][i]},65%,52%)`,d:i*.18}; });
+  }
+  pinoMontar=montar; montar();
+  let last=t0;
+  function frame(now){
+    if(id!==pinoId) return;
+    const t=(now-t0)/1000, dt=Math.min(.05,(now-last)/1000); last=now;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over";
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#050914"); g.addColorStop(1,"#0d1a38"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#fff";
+    stars.forEach(s=>{ ctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.2+s.ph)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.3); ctx.fill(); });
+    ctx.globalAlpha=1; ctx.strokeStyle="rgba(130,160,210,.22)"; ctx.lineWidth=1;
+    for(let k=0;k<4;k++){ ctx.beginPath(); ctx.moveTo(0,gy+k*7+.5); ctx.lineTo(W,gy+k*7+.5); ctx.stroke(); }
+    const ry=gy-(gy-(top-cell*2))*ease(cl(t/3));
+    ctx.globalAlpha=.9; ctx.drawImage(off,0,ry*dpr,W*dpr,(H-ry)*dpr,0,ry,W,H-ry); ctx.globalAlpha=1;
+    ctx.font=`${cell*1.15}px "Courier New",monospace`; ctx.textAlign="center"; ctx.textBaseline="middle";
+    gifts.forEach(q=>{ const a=cl((t-2.4-q.d)/.5); if(a<=0) return; ctx.globalAlpha=a*.55; ctx.fillStyle=q.col; ctx.fillRect(q.x-cell/2,gy-q.h*cell,q.w*cell,q.h*cell); ctx.globalAlpha=a;
+      for(let i=0;i<q.h;i++) for(let j=0;j<q.w;j++){ const v=j===q.rc, h=i===q.rr, rib=v||h; ctx.fillStyle=rib?"#ffe9c4":q.col; ctx.fillText(rib?(v?"|":"-"):"#",q.x+j*cell,gy-(q.h-i)*cell+cell/2); } });
+    ctx.globalAlpha=1; ctx.globalCompositeOperation="lighter";
+    const n=Math.floor(lights.length*cl((t-2)/3));
+    for(let i=0;i<n;i++){ const l=lights[i]; if(l.y<ry) continue; const a=.35+.65*Math.pow(Math.sin(t*l.sp+l.ph),2);
+      ctx.fillStyle=l.c; ctx.globalAlpha=a*.16; ctx.beginPath(); ctx.arc(l.x,l.y,cell*.7,0,6.3); ctx.fill();
+      ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(l.x,l.y,cell*.22,0,6.3); ctx.fill(); }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+    const sp=ease(cl((t-3.2)/.7));
+    if(sp>0){ const R=cell*2.6*sp*(1+.06*Math.sin(t*3)), sy=top-cell*1.6; ctx.save(); ctx.shadowColor="#ffd96b"; ctx.shadowBlur=28; ctx.fillStyle="#ffdf7a"; ctx.beginPath();
+      for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?R*.42:R; ctx[i?"lineTo":"moveTo"](cx+Math.cos(a)*rr,sy+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle="#fff"; ctx.globalAlpha=.8;
+    snow.forEach(f=>{ f.y+=f.vy*dt; f.x+=f.vx*dt; if(f.y>H){ f.y=-4; f.x=rnd(0,W); } ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill(); });
+    ctx.globalAlpha=1;
+    if(t>3.6&&!typed){ typed=true; let i=0; const iv=setInterval(()=>{ if(id!==pinoId){ clearInterval(iv); return; } tx.textContent=r.x.slice(0,++i); if(i>=r.x.length) clearInterval(iv); },40); }
+    pinoRaf=requestAnimationFrame(frame);
+  }
+  pinoRaf=requestAnimationFrame(frame);
 }
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
