@@ -144,6 +144,14 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 #pcerrar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
 #ptxt{position:absolute;left:0;right:0;top:68%;padding:0 26px;text-align:center;color:var(--crema);font:italic 500 clamp(20px,5vw,30px)/1.55 var(--serif);text-shadow:0 2px 14px #000;white-space:pre-line}
 @media (min-width:800px){#ptxt{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px;text-align:left;padding:0}}
+.gorro{display:block;margin:6px auto 0;width:190px;overflow:visible}
+.gorro .g{transform-box:fill-box;transform-origin:50% 100%;animation:cae2 1.1s cubic-bezier(.3,1.5,.5,1) both,mece 3s 1.3s ease-in-out infinite}
+@keyframes cae2{from{transform:translateY(-240px) rotate(-14deg);opacity:0}}
+@keyframes mece{50%{transform:rotate(3deg)}}
+.gorro .pom{transform-box:fill-box;transform-origin:50% 0;animation:bal 1.6s 1.1s ease-in-out infinite}
+@keyframes bal{50%{transform:rotate(16deg)}}
+.gorro .br{transform-box:fill-box;transform-origin:center;animation:aparece .4s both,parp 1.4s ease-in-out infinite}
+.tarjeta{width:100%;background:#fffaf5;border:3px solid var(--rojo);border-radius:14px;padding:26px 20px;font-size:19px;line-height:1.6;font-style:italic;white-space:pre-line;box-shadow:0 6px 18px rgba(90,17,28,.25),inset 0 0 0 5px #fffaf5,inset 0 0 0 7px rgba(217,178,95,.75);animation:entra .6s cubic-bezier(.3,1.3,.5,1)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -194,6 +202,8 @@ const REGALOS = {
   6:{tipo:"carta", inf:true, img:"", x:"Solo tengo un deseo esta Navidad.\nQue nuestro amor dure toda la eternidad."},
   7:{tipo:"arbol", x:"Falta menos para Navidad, pero yo ya tengo el mejor regalo del mundo y eres tú, mi niña hermosa. Que te vaya muy bien hoy en este inicio de semana, te amoo.\n\nSanti"},
   9:{tipo:"pino", x:"Mi amor, espero que tengas un bonito día.\nDisfruta tu desayuno.\nTe amo mucho, mi amor."},
+  11:{tipo:"gorro", x:"Me encanta pasar mis días junto a ti, mi amor.\nQuiero que disfrutes tu posada, mi niña hermosa."},
+  12:{tipo:"carta", x:"Hola mi vida, espero y tengas un sábado muy lindo junto a mí jiji, y espero y te la pases de lo mejor mi amoot, te amooo"},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -259,6 +269,7 @@ function escena(r){
   if(r.tipo==="imagen") fondo(e);
   if(r.tipo==="carta"||r.tipo==="cupon"){ c.classList.add("esp"); $("cX").hidden=true; sobre(e,r); }
   if(r.tipo==="arbol"){ c.classList.add("esp"); $("cX").hidden=true; arbol(e,r); }
+  if(r.tipo==="gorro"){ c.classList.add("esp"); $("cX").hidden=true; gorro(e,r); }
   if(r.tipo==="caja"){ c.classList.add("esp"); $("cX").hidden=true; caja(e,r.x); }
 }
 function fondo(e){
@@ -363,6 +374,14 @@ function pino(r){
     pinoRaf=requestAnimationFrame(frame);
   }
   pinoRaf=requestAnimationFrame(frame);
+}
+const GORRO_SVG='<svg class="gorro" viewBox="0 0 210 190" aria-hidden="true"><g class="g"><path d="M30,142 C34,70 74,28 126,26 C160,25 184,46 190,80 L172,142 Z" fill="#c3202c"/><path d="M52,138 C56,90 82,52 124,44" fill="none" stroke="#e5434f" stroke-width="7" stroke-linecap="round" opacity=".6"/><rect x="16" y="126" width="172" height="36" rx="18" fill="#fffaf5"/><rect x="16" y="150" width="172" height="12" rx="6" fill="#e7dcd2" opacity=".7"/><g class="pom"><circle cx="190" cy="92" r="17" fill="#fffaf5"/><circle cx="184" cy="86" r="5" fill="#fff"/></g></g><g transform="translate(30,36)"><path class="br" style="animation-delay:1.4s,1.4s" d="M0,-9 L2.3,-2.3 L9,0 L2.3,2.3 L0,9 L-2.3,2.3 L-9,0 L-2.3,-2.3Z" fill="#e8c35f"/></g><g transform="translate(186,40)"><path class="br" style="animation-delay:1.7s,1.7s" d="M0,-9 L2.3,-2.3 L9,0 L2.3,2.3 L0,9 L-2.3,2.3 L-9,0 L-2.3,-2.3Z" fill="#e8c35f"/></g><g transform="translate(22,110)"><path class="br" style="animation-delay:2.0s,2.0s" d="M0,-9 L2.3,-2.3 L9,0 L2.3,2.3 L0,9 L-2.3,2.3 L-9,0 L-2.3,-2.3Z" fill="#e8c35f"/></g><g transform="translate(104,10)"><path class="br" style="animation-delay:2.3s,2.3s" d="M0,-9 L2.3,-2.3 L9,0 L2.3,2.3 L0,9 L-2.3,2.3 L-9,0 L-2.3,-2.3Z" fill="#e8c35f"/></g></svg>';
+function gorro(e,r){
+  const mi=escId; e.innerHTML=GORRO_SVG;
+  setTimeout(()=>{ if(mi!==escId) return;
+    const t=document.createElement("div"); t.className="tarjeta"; t.textContent=r.x; e.appendChild(t);
+    $("carta").scrollTo({top:99999,behavior:"smooth"});
+  },1900);
 }
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
