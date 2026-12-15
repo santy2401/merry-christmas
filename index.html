@@ -141,7 +141,7 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 #pino{position:fixed;inset:0;z-index:80;display:none;background:#050914}
 #pino.on{display:block}
 #cv{display:block;width:100%;height:100%}
-#pcerrar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
+#pcerrar,#lcerrar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
 #ptxt{position:absolute;left:0;right:0;top:68%;padding:0 26px;text-align:center;color:var(--crema);font:italic 500 clamp(20px,5vw,30px)/1.55 var(--serif);text-shadow:0 2px 14px #000;white-space:pre-line}
 @media (min-width:800px){#ptxt{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px;text-align:left;padding:0}}
 .gorro{display:block;margin:6px auto 0;width:190px;overflow:visible}
@@ -153,6 +153,17 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 .gorro .br{transform-box:fill-box;transform-origin:center;animation:aparece .4s both,parp 1.4s ease-in-out infinite}
 .tarjeta{width:100%;background:#fffaf5;border:3px solid var(--rojo);border-radius:14px;padding:26px 20px;font-size:19px;line-height:1.6;font-style:italic;white-space:pre-line;box-shadow:0 6px 18px rgba(90,17,28,.25),inset 0 0 0 5px #fffaf5,inset 0 0 0 7px rgba(217,178,95,.75);animation:entra .6s cubic-bezier(.3,1.3,.5,1)}
 img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:none;display:block}
+#luces{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#13203f 0%,#050914 72%)}
+#luces.on{display:flex}
+#gl{position:absolute;inset:0;pointer-events:none}
+.bulbo{position:absolute;width:11px;height:16px;margin-top:2px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;background:var(--c);box-shadow:0 0 12px 4px var(--c);animation:enc .5s var(--d) backwards,titila 1.8s var(--t) ease-in-out infinite}
+.bulbo::before{content:"";position:absolute;left:2px;top:-4px;width:7px;height:5px;background:#16251c;border-radius:1px}
+@keyframes enc{from{background:#23232e;box-shadow:none}}
+@keyframes titila{50%{opacity:.6}}
+.nocarta{position:relative;z-index:2;width:calc(100% - 40px);max-width:420px;margin-top:70px;background:#fffaf5;color:var(--vino);border-radius:8px;padding:30px 24px;text-align:center;font:italic 500 clamp(19px,4.8vw,23px)/1.65 var(--serif);white-space:pre-line;box-shadow:0 0 44px rgba(255,214,120,.28),0 12px 30px rgba(0,0,0,.55);animation:entra .8s cubic-bezier(.3,1.3,.5,1)}
+.regalo.verde .tapa{background:#1f8a4c}
+.regalo.verde .caja{background:#146c39}
+.msg.verde{color:#146c39}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -181,6 +192,7 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
   <p class="t" id="cX"></p><div class="firma" id="cS"></div>
   <button id="cerrar">Cerrar</button>
 </div></div>
+<div id="luces"><div id="gl"></div><button id="lcerrar" aria-label="Cerrar">✕</button></div>
 <div id="pino"><canvas id="cv"></canvas><button id="pcerrar" aria-label="Cerrar">✕</button><div id="ptxt"></div></div>
 <div id="aviso" role="status"></div>
 
@@ -207,6 +219,8 @@ const REGALOS = {
   11:{tipo:"gorro", x:"Me encanta pasar mis días junto a ti, mi amor.\nQuiero que disfrutes tu posada, mi niña hermosa."},
   12:{tipo:"carta", x:"Hola mi vida, espero y tengas un sábado muy lindo junto a mí jiji, y espero y te la pases de lo mejor mi amoot, te amooo"},
   14:{tipo:"imagen", t:"Tu fondo de pantalla", img:IMG_DIA14, nombre:"santiyelena.jpeg", x:"Nosotros, siempre en tu pantalla 💕"},
+  15:{tipo:"luces", x:"Quiero que te la sigas pasando de lo mejor mi amoor, ya falta poco para Navidad, te amo muchísimo mi niña hermosa."},
+  16:{tipo:"caja", verde:true, x:"Tienes un regalo que te espera abajo de Cruz Rosa, te amo 💚"},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -257,6 +271,7 @@ function abrir(d,b){
   }
   const r = REGALOS[d] || REGALO_BASE;
   if(r.tipo==="pino"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } pino(r); return; }
+  if(r.tipo==="luces"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } luces(r); return; }
   $("cT").textContent = r.t;
   $("cF").textContent = d + " de " + MESES_TXT;
   $("cX").textContent = r.x;
@@ -273,7 +288,7 @@ function escena(r){
   if(r.tipo==="carta"||r.tipo==="cupon"){ c.classList.add("esp"); $("cX").hidden=true; sobre(e,r); }
   if(r.tipo==="arbol"){ c.classList.add("esp"); $("cX").hidden=true; arbol(e,r); }
   if(r.tipo==="gorro"){ c.classList.add("esp"); $("cX").hidden=true; gorro(e,r); }
-  if(r.tipo==="caja"){ c.classList.add("esp"); $("cX").hidden=true; caja(e,r.x); }
+  if(r.tipo==="caja"){ c.classList.add("esp"); $("cX").hidden=true; caja(e,r.x,r.verde); }
 }
 function fondo(e,r){
   let f; const src=r.img||IMG_FONDO, nom=r.nombre||"elenaycookies.jpeg";
@@ -385,6 +400,24 @@ function gorro(e,r){
     $("carta").scrollTo({top:99999,behavior:"smooth"});
   },1900);
 }
+let lucesId=0;
+function cerrarLuces(){ lucesId++; $("luces").classList.remove("on"); }
+$("lcerrar").onclick=cerrarLuces;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarLuces(); });
+function luces(r){
+  const id=++lucesId, ov=$("luces"), g=$("gl"), NS="http://www.w3.org/2000/svg", COL=["#ff4d4d","#ffd45e","#5bd0ff","#7dff9a","#ff8be0"];
+  ov.classList.add("on"); g.innerHTML=""; ov.querySelectorAll(".nocarta").forEach(n=>n.remove());
+  const W=ov.clientWidth, svg=document.createElementNS(NS,"svg"); svg.setAttribute("width",W); svg.setAttribute("height",240); svg.style.cssText="position:absolute;left:0;top:0"; g.appendChild(svg);
+  let k=0;
+  for(let f=0;f<3;f++){
+    const y0=14+f*48, sag=26+f*6, n=Math.max(10,Math.round(W/34)), x0=-10, x1=W+10;
+    const p=document.createElementNS(NS,"path"); p.setAttribute("d",`M${x0},${y0} Q${W/2},${y0+2*sag} ${x1},${y0}`); p.setAttribute("fill","none"); p.setAttribute("stroke","#1b2d22"); p.setAttribute("stroke-width","2.5"); svg.appendChild(p);
+    for(let i=0;i<=n;i++){ const t=i/n, b=document.createElement("i"); b.className="bulbo";
+      b.style.left=(x0+(x1-x0)*t-5)+"px"; b.style.top=(y0+4*sag*t*(1-t))+"px";
+      b.style.setProperty("--c",COL[(i+f*2)%COL.length]); b.style.setProperty("--d",(t*2+f*.35+.3).toFixed(2)+"s"); b.style.setProperty("--t",(Math.random()*1.5).toFixed(2)+"s"); g.appendChild(b); }
+  }
+  setTimeout(()=>{ if(id!==lucesId) return; const c=document.createElement("div"); c.className="nocarta"; c.textContent=r.x; ov.appendChild(c); },2800);
+}
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
   s.innerHTML='<div class="papel"></div><div class="frente"></div><div class="solapa"></div>';
@@ -400,13 +433,13 @@ function sobre(e,r){
       if(r.inf) for(let i=0;i<6;i++){ const c=document.createElement("span"); c.className="cor"; c.textContent="♥"; c.style.left=(8+i*16)+"%"; c.style.animationDelay=(i*.7)+"s"; h.appendChild(c); }
       e.appendChild(h); },1600); };
 }
-function caja(e,texto){
-  const g=document.createElement("div"); g.className="regalo";
+function caja(e,texto,verde){
+  const g=document.createElement("div"); g.className="regalo"+(verde?" verde":"");
   g.innerHTML='<div class="tapa"><div class="lazo"></div></div><div class="caja"></div>';
   const n=document.createElement("p"); n.className="nota"; n.textContent="Toca el regalo para abrirlo";
   e.append(g,n);
   g.onclick=()=>{ if(g.classList.contains("abre")) return; g.classList.add("abre"); n.remove();
-    setTimeout(()=>{ const m=document.createElement("p"); m.className="msg"; m.textContent=texto; e.appendChild(m); },900); };
+    setTimeout(()=>{ const m=document.createElement("p"); m.className="msg"+(verde?" verde":""); m.textContent=texto; e.appendChild(m); },900); };
 }
 $("cerrar").onclick = () => $("velo").classList.remove("on");
 $("velo").onclick = e => { if(e.target===$("velo")) $("velo").classList.remove("on"); };
