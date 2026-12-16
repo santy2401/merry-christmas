@@ -164,6 +164,12 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
 .regalo.verde .tapa{background:#1f8a4c}
 .regalo.verde .caja{background:#146c39}
 .msg.verde{color:#146c39}
+#blanco{position:fixed;inset:0;z-index:80;display:none;background:#fff}
+#blanco.on{display:block}
+#cb{display:block;width:100%;height:100%}
+#bcerrar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(90,17,28,.35);background:rgba(255,255,255,.85);color:var(--vino);font-size:20px;cursor:pointer}
+#btx{position:absolute;left:20px;right:20px;top:62%}
+@media (min-width:800px){#btx{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -193,6 +199,7 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
   <button id="cerrar">Cerrar</button>
 </div></div>
 <div id="luces"><div id="gl"></div><button id="lcerrar" aria-label="Cerrar">✕</button></div>
+<div id="blanco"><canvas id="cb"></canvas><button id="bcerrar" aria-label="Cerrar">✕</button><div id="btx"></div></div>
 <div id="pino"><canvas id="cv"></canvas><button id="pcerrar" aria-label="Cerrar">✕</button><div id="ptxt"></div></div>
 <div id="aviso" role="status"></div>
 
@@ -221,6 +228,7 @@ const REGALOS = {
   14:{tipo:"imagen", t:"Tu fondo de pantalla", img:IMG_DIA14, nombre:"santiyelena.jpeg", x:"Nosotros, siempre en tu pantalla 💕"},
   15:{tipo:"luces", x:"Quiero que te la sigas pasando de lo mejor mi amoor, ya falta poco para Navidad, te amo muchísimo mi niña hermosa."},
   16:{tipo:"caja", verde:true, x:"Tienes un regalo que te espera abajo de Cruz Rosa, te amo 💚"},
+  17:{tipo:"blanco", x:"Gracias por ser lo que hace brillar mi vida, te amo mucho mi amoor."},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -272,6 +280,7 @@ function abrir(d,b){
   const r = REGALOS[d] || REGALO_BASE;
   if(r.tipo==="pino"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } pino(r); return; }
   if(r.tipo==="luces"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } luces(r); return; }
+  if(r.tipo==="blanco"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } blanco(r); return; }
   $("cT").textContent = r.t;
   $("cF").textContent = d + " de " + MESES_TXT;
   $("cX").textContent = r.x;
@@ -417,6 +426,51 @@ function luces(r){
       b.style.setProperty("--c",COL[(i+f*2)%COL.length]); b.style.setProperty("--d",(t*2+f*.35+.3).toFixed(2)+"s"); b.style.setProperty("--t",(Math.random()*1.5).toFixed(2)+"s"); g.appendChild(b); }
   }
   setTimeout(()=>{ if(id!==lucesId) return; const c=document.createElement("div"); c.className="nocarta"; c.textContent=r.x; ov.appendChild(c); },2800);
+}
+let bId=0,bRaf=0,bMontar=null;
+function cerrarBlanco(){ bId++; bMontar=null; cancelAnimationFrame(bRaf); $("blanco").classList.remove("on"); }
+$("bcerrar").onclick=cerrarBlanco;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarBlanco(); });
+window.addEventListener("resize",()=>{ if(bMontar) bMontar(); });
+function blanco(r){
+  const id=++bId, ov=$("blanco"), cv=$("cb"), ctx=cv.getContext("2d"), bt=$("btx");
+  ov.classList.add("on"); bt.innerHTML="";
+  const rnd=(a,b)=>a+Math.random()*(b-a), cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3);
+  const t0=performance.now(); let W,H,dpr,cx,top,TH,R,snow,last=t0,carta=false;
+  const COL=["#d62839","#1f8a4c","#e8a317","#d62839","#2f9d66","#f0b429"], HEL=[];
+  for(let s=0;s<3;s++) for(let i=0;i<64;i++) HEL.push({t:(i+.5)/64,s,c:COL[(i+s*2)%COL.length],ph:rnd(0,6.3)});
+  function montar(){
+    dpr=Math.min(window.devicePixelRatio||1,2); W=ov.clientWidth; H=ov.clientHeight; cv.width=W*dpr; cv.height=H*dpr;
+    const wide=W>=800; cx=wide?W*.33:W/2; TH=H*(wide?.62:.44); top=H*(wide?.16:.12);
+    R=wide?Math.min(W*.15,TH*.36):Math.min(W*.3,TH*.4);
+    snow=Array.from({length:60},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1,2.8),vy:rnd(14,40),vx:rnd(-6,6)}));
+  }
+  bMontar=montar; montar();
+  function frame(now){
+    if(id!==bId) return;
+    const t=(now-t0)/1000, dt=Math.min(.05,(now-last)/1000); last=now;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1;
+    const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#ffffff"); bg.addColorStop(1,"#eef4fa"); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#cfe0f2"; snow.forEach(f=>{ f.y+=f.vy*dt; f.x+=f.vx*dt; if(f.y>H){ f.y=-4; f.x=rnd(0,W); } ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill(); });
+    const base=top+TH, gT=ease(cl(t/4)), rot=t*.9;
+    ctx.fillStyle="rgba(40,70,110,.07)"; ctx.beginPath(); ctx.ellipse(cx,base+22,R*1.05,9,0,0,6.3); ctx.fill();
+    const tr=cl((t-3)/.8); if(tr>0){ ctx.fillStyle="#7a4a2a"; ctx.fillRect(cx-8,base,16,22*tr); }
+    const P=[];
+    HEL.forEach(p=>{ if(p.t>gT) return; const th=p.t*30+p.s*2.094+rot, rr=R*(.04+.96*p.t), zz=Math.sin(th);
+      P.push({x:cx+rr*Math.cos(th),y:top+p.t*TH,zz,p}); });
+    P.sort((a,b)=>a.zz-b.zz);
+    P.forEach(q=>{ const k=(q.zz+1)/2, tw=.55+.45*Math.sin(t*3+q.p.ph), sz=(1.8+2*q.p.t)*(.7+.6*k);
+      ctx.fillStyle=q.p.c; ctx.globalAlpha=(.3+.7*k)*.16*tw+.02; ctx.beginPath(); ctx.arc(q.x,q.y,sz*1.9,0,6.3); ctx.fill();
+      ctx.globalAlpha=.4+.6*k; ctx.beginPath(); ctx.arc(q.x,q.y,sz,0,6.3); ctx.fill(); });
+    ctx.globalAlpha=1;
+    const sp=ease(cl((t-3.6)/.7));
+    if(sp>0){ const Rs=15*sp*(1+.07*Math.sin(t*3)), sx=.25+.75*Math.abs(Math.cos(rot*.8)); ctx.save(); ctx.translate(cx,top-12); ctx.scale(sx,1);
+      ctx.shadowColor="#f0b429"; ctx.shadowBlur=22; ctx.fillStyle="#f6c23e"; ctx.strokeStyle="#c88a0a"; ctx.lineWidth=1.5; ctx.beginPath();
+      for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?Rs*.45:Rs; ctx[i?"lineTo":"moveTo"](Math.cos(a)*rr,Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if(t>4.4&&!carta){ carta=true; const c=document.createElement("div"); c.className="tarjeta"; c.textContent=r.x; bt.appendChild(c); }
+    bRaf=requestAnimationFrame(frame);
+  }
+  bRaf=requestAnimationFrame(frame);
 }
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
