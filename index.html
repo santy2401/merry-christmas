@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Para Elena · Calendario de adviento</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,800;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,800;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{
   --rojo:#c3202c; --vino:#5a111c; --crema:#f6ebe6; --oro:#d9b25f;
@@ -171,6 +171,22 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
 #btx{position:absolute;left:20px;right:20px;top:62%}
 #btx .tarjeta{color:var(--rojo);font-weight:500}
 @media (min-width:800px){#btx{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px}}
+#portada{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;background:#5b7c54}
+#portada.on{display:flex}
+#pbg{position:absolute;inset:0}
+#pcard{position:relative;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
+#pfes{position:absolute;inset:0;overflow:visible}
+.pcont{position:relative;text-align:center;color:#72151f;display:flex;flex-direction:column;align-items:center}
+.pmodo{font:400 clamp(46px,13vw,66px)/1 "Pinyon Script","Brush Script MT",cursive;margin-bottom:-10px;margin-right:50px}
+.pnav{font:800 clamp(50px,15vw,84px)/1 var(--serif);letter-spacing:-.03em}
+.pact{letter-spacing:.28em;font-size:15px;margin:10px 0 16px;padding-left:.28em}
+.ptog{position:relative;width:78px;height:40px;border:2.5px solid #5b7c54;border-radius:999px;transition:background .6s}
+.ptog.on{background:rgba(91,124,84,.2)}
+.pbola{position:absolute;left:0;top:-6px;width:46px;height:46px;transition:left .8s cubic-bezier(.4,1.3,.5,1)}
+.ptog.on .pbola{left:calc(100% - 44px)}
+#pabrir{background:#72151f;margin-top:22px}
+#xportada{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(90,17,28,.35);background:rgba(243,236,220,.92);color:#72151f;font-size:20px;cursor:pointer;z-index:3}
+#luces.negro{background:#000}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -199,6 +215,7 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
   <p class="t" id="cX"></p><div class="firma" id="cS"></div>
   <button id="cerrar">Cerrar</button>
 </div></div>
+<div id="portada"><div id="pbg"></div><div id="pcard"><svg id="pfes"></svg><div class="pcont"><div class="pmodo">Modo</div><div class="pnav">navidad</div><div class="pact" id="pact">DESACTIVADO</div><div class="ptog" id="ptog"><svg class="pbola" viewBox="0 0 50 50"><circle cx="25" cy="28" r="19" fill="#72151f"/><rect x="21" y="5" width="8" height="7" rx="1" fill="#e0a84a"/><g fill="none" stroke="#f3ecdc" stroke-width="1.7" stroke-linecap="round"><path d="M12,22 q3,-5 6,0 t6,0 t6,0 t6,0"/><path d="M11,29 q3,-5 6,0 t6,0 t6,0 t6,0"/><path d="M13,36 q3,-5 6,0 t6,0 t6,0 t6,0"/></g></svg></div><button class="btn" id="pabrir">Abrir carta</button></div></div><button id="xportada" aria-label="Cerrar">✕</button></div>
 <div id="luces"><div id="gl"></div><button id="lcerrar" aria-label="Cerrar">✕</button></div>
 <div id="blanco"><canvas id="cb"></canvas><button id="bcerrar" aria-label="Cerrar">✕</button><div id="btx"></div></div>
 <div id="pino"><canvas id="cv"></canvas><button id="pcerrar" aria-label="Cerrar">✕</button><div id="ptxt"></div></div>
@@ -230,6 +247,7 @@ const REGALOS = {
   15:{tipo:"luces", x:"Quiero que te la sigas pasando de lo mejor mi amoor, ya falta poco para Navidad, te amo muchísimo mi niña hermosa."},
   17:{tipo:"caja", verde:true, x:"Tienes un regalo que te espera abajo de Cruz Rosa, te amo 💚"},
   16:{tipo:"blanco", x:"Gracias por ser lo que hace brillar mi vida, te amo mucho mi amoor."},
+  18:{tipo:"portada", negro:true, x:"Que tengas un bonito día, mi vida. Durante estos meses de diciembre, he disfrutado muchísimo estar contigo, mi amor. Te amo mucho, mi vida."},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -281,6 +299,7 @@ function abrir(d,b){
   const r = REGALOS[d] || REGALO_BASE;
   if(r.tipo==="pino"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } pino(r); return; }
   if(r.tipo==="luces"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } luces(r); return; }
+  if(r.tipo==="portada"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } portada(r); return; }
   if(r.tipo==="blanco"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } blanco(r); return; }
   $("cT").textContent = r.t;
   $("cF").textContent = d + " de " + MESES_TXT;
@@ -416,7 +435,7 @@ $("lcerrar").onclick=cerrarLuces;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarLuces(); });
 function luces(r){
   const id=++lucesId, ov=$("luces"), g=$("gl"), NS="http://www.w3.org/2000/svg", COL=["#ff4d4d","#ffd45e","#5bd0ff","#7dff9a","#ff8be0"];
-  ov.classList.add("on"); g.innerHTML=""; ov.querySelectorAll(".nocarta").forEach(n=>n.remove());
+  ov.classList.add("on"); ov.classList.toggle("negro",!!r.negro); g.innerHTML=""; ov.querySelectorAll(".nocarta").forEach(n=>n.remove());
   const W=ov.clientWidth, svg=document.createElementNS(NS,"svg"); svg.setAttribute("width",W); svg.setAttribute("height",240); svg.style.cssText="position:absolute;left:0;top:0"; g.appendChild(svg);
   let k=0;
   for(let f=0;f<3;f++){
@@ -473,6 +492,30 @@ function blanco(r){
   }
   bRaf=requestAnimationFrame(frame);
 }
+let ptR=null, ptBusy=false;
+function cerrarPortada(){ $("portada").classList.remove("on"); ptBusy=false; }
+$("xportada").onclick=cerrarPortada;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarPortada(); });
+function portada(r){
+  ptR=r; ptBusy=false; const ov=$("portada"); ov.classList.add("on");
+  $("ptog").classList.remove("on"); $("pact").textContent="DESACTIVADO";
+  const W=ov.clientWidth, H=ov.clientHeight, sw=Math.max(46,W/9), n=Math.ceil(W/sw)+2, e=(i,y)=>(i*sw-sw*.5+7*Math.sin(y/110+i*1.7)).toFixed(1);
+  let sv=`<svg width="${W}" height="${H}" style="position:absolute;inset:0">`;
+  for(let i=0;i<n;i++){ const L=[],R=[]; for(let y=0;y<=H+30;y+=30){ L.push(e(i,y)+","+y); R.push(e(i+1,y)+","+y); }
+    sv+=`<polygon points="${L.join(" ")} ${R.reverse().join(" ")}" fill="${i%2?"#72151f":"#5b7c54"}"/>`; }
+  $("pbg").innerHTML=sv+"</svg>";
+  const cw=Math.min(W*.86,440), ch=Math.min(H*.74,600), rr=13, nx=Math.round((cw-2*rr)/(2*rr)), ny=Math.round((ch-2*rr)/(2*rr)), sx=(cw-2*rr)/nx, sy=(ch-2*rr)/ny;
+  let d=`M${rr},${rr}`;
+  for(let i=0;i<nx;i++) d+=` q${sx/2},${i%2?rr:-rr} ${sx},0`;
+  for(let i=0;i<ny;i++) d+=` q${i%2?-rr:rr},${sy/2} 0,${sy}`;
+  for(let i=0;i<nx;i++) d+=` q${-sx/2},${i%2?-rr:rr} ${-sx},0`;
+  for(let i=0;i<ny;i++) d+=` q${i%2?rr:-rr},${-sy/2} 0,${-sy}`;
+  const c=$("pcard"); c.style.width=cw+"px"; c.style.height=ch+"px";
+  $("pfes").setAttribute("viewBox",`0 0 ${cw} ${ch}`); $("pfes").innerHTML=`<path d="${d}Z" fill="#f3ecdc"/>`;
+}
+$("pabrir").onclick=()=>{ if(ptBusy||!ptR) return; ptBusy=true;
+  $("ptog").classList.add("on"); $("pact").textContent="ACTIVADO";
+  setTimeout(()=>{ cerrarPortada(); luces(ptR); },1400); };
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
   s.innerHTML='<div class="papel"></div><div class="frente"></div><div class="solapa"></div>';
