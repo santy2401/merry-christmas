@@ -187,6 +187,14 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
 #pabrir{background:#72151f;margin-top:22px}
 #xportada{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(90,17,28,.35);background:rgba(243,236,220,.92);color:#72151f;font-size:20px;cursor:pointer;z-index:3}
 #luces.negro{background:#000}
+.waf{display:block;margin:6px auto 0;width:235px;overflow:visible}
+.waf .w{transform-box:fill-box;transform-origin:50% 100%;animation:caew .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes caew{from{transform:translateY(-190px);opacity:0}}
+.waf .pop{transform-box:fill-box;transform-origin:50% 100%;animation:popw .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popw{from{transform:scale(0)}}
+.waf .vap{fill:none;stroke:#cfc5ba;stroke-width:4;stroke-linecap:round;opacity:0;animation:vapor 2.4s ease-in-out infinite}
+@keyframes vapor{0%{opacity:0;transform:translateY(10px)}40%{opacity:.75}100%{opacity:0;transform:translateY(-22px)}}
+.waf .br{transform-box:fill-box;transform-origin:center;animation:aparece .4s both,parp 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -247,7 +255,8 @@ const REGALOS = {
   15:{tipo:"luces", x:"Quiero que te la sigas pasando de lo mejor mi amoor, ya falta poco para Navidad, te amo muchísimo mi niña hermosa."},
   17:{tipo:"caja", verde:true, x:"Tienes un regalo que te espera abajo de Cruz Rosa, te amo 💚"},
   16:{tipo:"blanco", x:"Gracias por ser lo que hace brillar mi vida, te amo mucho mi amoor."},
-  18:{tipo:"portada", negro:true, x:"Que tengas un bonito día, mi vida. Durante este mes de diciembre, he disfrutado muchísimo estar contigo, mi amor. Te amo mucho, mi vida."},
+  18:{tipo:"portada", negro:true, x:"Que tengas un bonito día, mi vida. Durante estos meses de diciembre, he disfrutado muchísimo estar contigo, mi amor. Te amo mucho, mi vida."},
+  20:{tipo:"waffle", x:"Hola, mi amorcito, tu desayuno ya está listo, mi vida. Te amooo.\n\nSanti"},
   24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."}
 };
 /* ===================================== */
@@ -316,6 +325,7 @@ function escena(r){
   if(r.tipo==="imagen") fondo(e,r);
   if(r.tipo==="carta"||r.tipo==="cupon"){ c.classList.add("esp"); $("cX").hidden=true; sobre(e,r); }
   if(r.tipo==="arbol"){ c.classList.add("esp"); $("cX").hidden=true; arbol(e,r); }
+  if(r.tipo==="waffle"){ c.classList.add("esp"); $("cX").hidden=true; waffle(e,r); }
   if(r.tipo==="gorro"){ c.classList.add("esp"); $("cX").hidden=true; gorro(e,r); }
   if(r.tipo==="caja"){ c.classList.add("esp"); $("cX").hidden=true; caja(e,r.x,r.verde); }
 }
@@ -516,6 +526,29 @@ function portada(r){
 $("pabrir").onclick=()=>{ if(ptBusy||!ptR) return; ptBusy=true;
   $("ptog").classList.add("on"); $("pact").textContent="ACTIVADO";
   setTimeout(()=>{ cerrarPortada(); luces(ptR); },1400); };
+function wafleSVG(){
+  const oro="#e8b960", lado="#c98a2e", ys=[140,124,108], f=x=>x-Math.floor(x);
+  let s='<svg class="waf" viewBox="0 0 220 190" aria-hidden="true"><defs><pattern id="rej" width="13.6" height="13.6" patternUnits="userSpaceOnUse" patternTransform="scale(1,.24)"><rect width="13.6" height="13.6" fill="'+oro+'"/><path d="M0,0H13.6M0,0V13.6" stroke="#b97a22" stroke-width="2.4"/></pattern></defs>';
+  s+='<ellipse cx="110" cy="160" rx="98" ry="19" fill="#d9cfc6"/><ellipse cx="110" cy="156" rx="98" ry="19" fill="#fffaf5" stroke="#e3d8cd" stroke-width="2"/><ellipse cx="110" cy="156" rx="74" ry="12" fill="#f1e7dc"/>';
+  ys.forEach((y,i)=>{ s+=`<g class="w" style="animation-delay:${i*.5}s"><ellipse cx="110" cy="${y+12}" rx="68" ry="15" fill="${lado}"/><rect x="42" y="${y}" width="136" height="12" fill="${lado}"/><ellipse cx="110" cy="${y}" rx="68" ry="15" fill="url(#rej)" stroke="#b97a22" stroke-width="1.5"/></g>`; });
+  s+='<g class="pop" style="animation-delay:1.7s"><ellipse cx="110" cy="108" rx="54" ry="10" fill="#a8501e"/>';
+  [62,88,134,158].forEach((x,i)=>{ s+=`<rect x="${x}" y="110" width="8" height="${14+i%2*8}" rx="4" fill="#a8501e"/>`; });
+  s+='</g><g class="pop" style="animation-delay:2s">';
+  for(let i=0;i<18;i++) s+=`<circle cx="${(110+(f(i*.618)-.5)*108).toFixed(1)}" cy="${(108+(f(i*.382)-.5)*16).toFixed(1)}" r="1.6" fill="#fff"/>`;
+  s+='</g><g class="pop" style="animation-delay:2.2s"><circle cx="110" cy="98" r="15" fill="#fff" stroke="#eadfd3"/><circle cx="97" cy="102" r="11" fill="#fff" stroke="#eadfd3"/><circle cx="123" cy="102" r="11" fill="#fff" stroke="#eadfd3"/><circle cx="110" cy="86" r="8" fill="#fff" stroke="#eadfd3"/></g>';
+  [78,142].forEach((x,i)=>{ s+=`<g transform="translate(${x},100)"><g class="pop" style="animation-delay:${2.4+i*.15}s"><path d="M0,-7 C9,-13 15,0 0,13 C-15,0 -9,-13 0,-7Z" fill="#d62839"/><path d="M-5,-8 L0,-13 L5,-8Z" fill="#2f9d66"/></g></g>`; });
+  s+='<g transform="translate(110,80)"><g class="pop" style="animation-delay:2.7s"><ellipse cx="-8" cy="0" rx="9" ry="4" fill="#1f8a4c" transform="rotate(-25 -8 0)"/><ellipse cx="8" cy="0" rx="9" ry="4" fill="#2f9d66" transform="rotate(25 8 0)"/><circle cx="-2" cy="2" r="3" fill="#d62839"/><circle cx="3" cy="3" r="3" fill="#d62839"/><circle cx="0" cy="-2" r="3" fill="#d62839"/></g></g>';
+  [80,110,140].forEach((x,i)=>{ s+=`<path class="vap" style="animation-delay:${3+i*.6}s" d="M${x},66 q-7,-9 0,-18 t0,-18"/>`; });
+  [[28,60,3.1],[196,70,3.3],[18,120,3.5],[205,118,3.7]].forEach(([x,y,d])=>{ s+=`<g transform="translate(${x},${y})"><path class="br" style="animation-delay:${d}s,${d}s" d="M0,-9 L2.3,-2.3 L9,0 L2.3,2.3 L0,9 L-2.3,2.3 L-9,0 L-2.3,-2.3Z" fill="#e8c35f"/></g>`; });
+  return s+'</svg>';
+}
+function waffle(e,r){
+  const mi=escId; e.innerHTML=wafleSVG();
+  setTimeout(()=>{ if(mi!==escId) return;
+    const t=document.createElement("div"); t.className="tarjeta"; t.textContent=r.x; e.appendChild(t);
+    $("carta").scrollTo({top:99999,behavior:"smooth"});
+  },3200);
+}
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
   s.innerHTML='<div class="papel"></div><div class="frente"></div><div class="solapa"></div>';
