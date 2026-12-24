@@ -141,7 +141,7 @@ header em{display:block;margin-top:10px;color:var(--oro)}
 #pino{position:fixed;inset:0;z-index:80;display:none;background:#050914}
 #pino.on{display:block}
 #cv{display:block;width:100%;height:100%}
-#pcerrar,#lcerrar,#xcasa{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
+#pcerrar,#lcerrar,#xcasa,#xtri{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,235,230,.5);background:rgba(5,9,20,.5);color:var(--crema);font-size:20px;cursor:pointer}
 #ptxt{position:absolute;left:0;right:0;top:68%;padding:0 26px;text-align:center;color:var(--crema);font:italic 500 clamp(20px,5vw,30px)/1.55 var(--serif);text-shadow:0 2px 14px #000;white-space:pre-line}
 @media (min-width:800px){#ptxt{left:auto;right:6%;top:50%;transform:translateY(-50%);width:34%;max-width:400px;text-align:left;padding:0}}
 .gorro{display:block;margin:6px auto 0;width:190px;overflow:visible}
@@ -238,6 +238,39 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
 .cd-p{font:italic 500 18px/1.3 var(--serif);opacity:.9}
 .chispa{position:absolute;color:#e8c35f;font-size:16px;animation:parp 1.6s ease-in-out infinite}
 @media (max-width:420px){.cd-fila{gap:14px}.cd-bola{width:96px;height:96px}#cdn{font-size:48px}.cd-d{font-size:30px}.cd-s{font-size:29px}}
+#trineo{position:fixed;inset:0;z-index:80;display:none;overflow:auto;background:linear-gradient(#050a24,#13214d 62%,#233a74)}
+#trineo.on{display:block}
+#xtri{position:fixed;z-index:5}
+.twrap{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column}
+.tstage{position:relative;height:46vh;min-height:250px;overflow:hidden;flex:none}
+#ttx{position:relative;z-index:2;width:calc(100% - 40px);max-width:480px;margin:0 auto 40px}
+#ttx .tarjeta{color:var(--vino);font-size:20px}
+#luna{position:absolute;top:56px;right:12%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f4e7b0);box-shadow:0 0 40px 14px rgba(255,247,214,.3);z-index:1}
+.colinas{position:fixed;left:0;bottom:0;width:100%;height:24vh;z-index:1;pointer-events:none}
+.es{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;z-index:1;animation:parp 2s ease-in-out infinite}
+.cruza{position:absolute;top:16%;left:0;width:min(88vw,520px);animation:cruza 11s linear -3.5s infinite}
+@keyframes cruza{from{transform:translateX(-105%)}to{transform:translateX(calc(100vw + 5%))}}
+.cruza svg{display:block;width:100%;overflow:visible}
+.bob{animation:bobt 1.5s ease-in-out infinite}
+@keyframes bobt{50%{transform:translateY(-14px) rotate(-2.5deg)}}
+.pata{transform-box:fill-box;transform-origin:50% 0;animation:galope .45s ease-in-out infinite alternate}
+@keyframes galope{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.tchis{transform-box:fill-box;transform-origin:center;animation:parp 1s ease-in-out infinite}
+#cd{margin-top:48px;cursor:pointer;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle,rgba(255,255,255,.1) 0 1.6px,transparent 2.4px) 0 0/22px 22px,linear-gradient(160deg,#1f5a3d,#123b27)}
+#cd .cd-fila{display:grid;grid-template-columns:1fr 34px 1fr;gap:0;padding-top:34px}
+#cd .cd-bola{justify-self:center}
+#cd .cd-txt{grid-column:3;padding-left:6px}
+#cd .cd-bola{grid-column:1}
+.cinta{position:absolute;left:50%;top:0;bottom:0;width:34px;margin-left:-17px;background:linear-gradient(90deg,#8e1520,#d62839 35%,#d62839 65%,#8e1520);box-shadow:inset 0 0 0 1.5px rgba(217,178,95,.7)}
+.lazoc{position:absolute;left:50%;top:-40px;width:112px;margin-left:-56px;z-index:4;pointer-events:none;overflow:visible}
+#cd.listo{animation:brilloR 1.8s ease-in-out infinite}
+@keyframes brilloR{50%{box-shadow:0 0 0 4px rgba(217,178,95,.5),0 0 34px 8px rgba(217,178,95,.45)}}
+#cd.listo .lazoc{transform-origin:50% 70%;animation:meneo 1s ease-in-out infinite}
+@keyframes meneo{50%{transform:rotate(5deg) scale(1.06)}}
+#cd.agita{animation:agita .4s}
+@media (max-width:420px){#cd .cd-s{font-size:25px}#cd .cd-d{font-size:25px}#cd .cd-p{font-size:15px}#cd .cd-bola{width:92px;height:92px}#cdn{font-size:42px}}
+.pfinal{margin:14px 0 0;font:italic 500 clamp(20px,5vw,28px)/1.5 var(--serif);animation:entra .6s cubic-bezier(.3,1.3,.5,1)}
+#ptxt .caja{background:#8e1520}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -258,7 +291,7 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
     <em id="firma"></em>
     <div id="estado"></div>
   </header>
-  <div id="cd"><div id="cdl"></div><span class="chispa" style="left:14px;top:34px">✦</span><span class="chispa" style="right:16px;top:60px;animation-delay:.5s">✦</span><span class="chispa" style="right:40px;bottom:14px;animation-delay:1s">✦</span><div class="cd-fila"><div class="cd-bola"><span id="cdn">0</span></div><div class="cd-txt"><div class="cd-s" id="cds">Solo faltan</div><div class="cd-d" id="cdd">días</div><div class="cd-p" id="cdp">para Navidad</div></div></div></div>
+  <div id="cd" role="button" tabindex="0" aria-label="Regalo de Navidad"><div class="cinta"></div><div id="cdl"></div><svg class="lazoc" viewBox="0 0 120 70" aria-hidden="true"><path d="M56,44 L36,68 L52,64 L60,48Z M64,44 L84,68 L68,64 L60,48Z" fill="#b01d2b"/><path d="M60,40 C30,-8 4,10 14,36 C20,52 46,50 60,40Z" fill="#d62839" stroke="#8e1520" stroke-width="2"/><path d="M60,40 C90,-8 116,10 106,36 C100,52 74,50 60,40Z" fill="#d62839" stroke="#8e1520" stroke-width="2"/><path d="M58,38 C40,12 26,18 28,32" fill="none" stroke="#f0707a" stroke-width="3" stroke-linecap="round"/><path d="M62,38 C80,12 94,18 92,32" fill="none" stroke="#f0707a" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="40" rx="10" ry="9" fill="#e8363f" stroke="#8e1520" stroke-width="2"/></svg><span class="chispa" style="left:14px;top:34px">✦</span><span class="chispa" style="right:16px;top:60px;animation-delay:.5s">✦</span><span class="chispa" style="right:40px;bottom:14px;animation-delay:1s">✦</span><div class="cd-fila"><div class="cd-bola"><span id="cdn">0</span></div><div class="cd-txt"><div class="cd-s" id="cds">Solo faltan</div><div class="cd-d" id="cdd">días</div><div class="cd-p" id="cdp">para Navidad</div></div></div></div>
   <div id="grid"></div>
 </main>
 
@@ -269,6 +302,7 @@ img.foto{aspect-ratio:auto;height:auto;object-fit:contain;padding:0;background:n
 </div></div>
 <div id="portada"><div id="pbg"></div><div id="pcard"><svg id="pfes"></svg><div class="pcont"><div class="pmodo">Modo</div><div class="pnav">navidad</div><div class="pact" id="pact">DESACTIVADO</div><div class="ptog" id="ptog"><svg class="pbola" viewBox="0 0 50 50"><circle cx="25" cy="28" r="19" fill="#72151f"/><rect x="21" y="5" width="8" height="7" rx="1" fill="#e0a84a"/><g fill="none" stroke="#f3ecdc" stroke-width="1.7" stroke-linecap="round"><path d="M12,22 q3,-5 6,0 t6,0 t6,0 t6,0"/><path d="M11,29 q3,-5 6,0 t6,0 t6,0 t6,0"/><path d="M13,36 q3,-5 6,0 t6,0 t6,0 t6,0"/></g></svg></div><button class="btn" id="pabrir">Abrir carta</button></div></div><button id="xportada" aria-label="Cerrar">✕</button></div>
 <div id="luces"><div id="gl"></div><button id="lcerrar" aria-label="Cerrar">✕</button></div>
+<div id="trineo"><div id="luna"></div><svg class="colinas" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0,58 Q80,18 160,54 T320,48 T400,38 V100 H0Z" fill="#0c1636"/><path d="M0,80 Q100,50 200,78 T400,68 V100 H0Z" fill="#101c44"/><rect x="62" y="70" width="6" height="6" fill="#ffd778"/><rect x="300" y="60" width="6" height="6" fill="#ffd778"/><rect x="340" y="66" width="5" height="5" fill="#ffd778"/></svg><div class="twrap"><div class="tstage" id="tstage"></div><div id="ttx"></div></div><button id="xtri" aria-label="Cerrar">✕</button></div>
 <div id="casa"><div class="cwrap"><div id="cscene"></div><div id="ctxt"></div></div><button id="xcasa" aria-label="Cerrar">✕</button></div>
 <div id="blanco"><canvas id="cb"></canvas><button id="bcerrar" aria-label="Cerrar">✕</button><div id="btx"></div></div>
 <div id="pino"><canvas id="cv"></canvas><button id="pcerrar" aria-label="Cerrar">✕</button><div id="ptxt"></div></div>
@@ -303,8 +337,8 @@ const REGALOS = {
   18:{tipo:"portada", negro:true, x:"Que tengas un bonito día, mi vida. Durante estos meses de diciembre, he disfrutado muchísimo estar contigo, mi amor. Te amo mucho, mi vida."},
   20:{tipo:"waffle", x:"Hola, mi amorcito, tu desayuno ya está listo, mi vida. Te amooo.\n\nSanti"},
   21:{tipo:"casa", x:"Hola, mi amor, ya solo faltan 4 días para Navidad, que tengas una muy bonita semana, mi vida, pásatela muy bien, mi niña hermosa, te amo."},
-  24:{t:"El gran día", x:"Llegamos al final del calendario, pero no de lo nuestro.\nGracias por este año, Elena. Feliz Navidad. Te amo."},
- 22:{tipo:"carta", inf:true, img:"", x:"ya casi es navidad.\n y el regalo mas hermoso que me diste es pasar diciembre junto a ti mi amoor, te amoo muchísimo mi niña hermosa."}
+  25:{tipo:"pino", x:"Abre tu regalo", final:"Feliz Navidad, mi amor ♥"},
+  24:{tipo:"trineo", t:"El gran día", x:"Hola, mi amor, espero que tengas un hermoso día, que tus ojitos brillen más que las luces navideñas, y quiero darte todo el amor del mundo y que seas la niña más feliz del mundo. Te amo muchísimo, mi amoor."}
 };
 /* ===================================== */
 
@@ -357,6 +391,7 @@ function abrir(d,b){
   if(r.tipo==="luces"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } luces(r); return; }
   if(r.tipo==="portada"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } portada(r); return; }
   if(r.tipo==="casa"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } casa(r); return; }
+  if(r.tipo==="trineo"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } trineo(r); return; }
   if(r.tipo==="blanco"){ if(!vistos.includes(d)){ vistos.push(d); guardar(); dibuja(); } blanco(r); return; }
   $("cT").textContent = r.t;
   $("cF").textContent = d + " de " + MESES_TXT;
@@ -421,7 +456,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarPino(); });
 window.addEventListener("resize",()=>{ if(pinoMontar) pinoMontar(); });
 function pino(r){
   const id=++pinoId, ov=$("pino"), cv=$("cv"), ctx=cv.getContext("2d"), tx=$("ptxt");
-  ov.classList.add("on"); tx.textContent="";
+  ov.classList.add("on"); tx.textContent=""; tx.style.top="";
   const rnd=(a,b)=>a+Math.random()*(b-a), cl=(x)=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3);
   const t0=performance.now(); let W,H,dpr,off,cell,cx,top,gy,tree,lights,stars,snow,gifts,typed=false;
   const GLYPH="#%&*+=@8x", LUCES=["#ffe9a8","#ff7b7b","#86c9ff","#ffa6e7","#ffffff"];
@@ -474,7 +509,7 @@ function pino(r){
     ctx.fillStyle="#fff"; ctx.globalAlpha=.8;
     snow.forEach(f=>{ f.y+=f.vy*dt; f.x+=f.vx*dt; if(f.y>H){ f.y=-4; f.x=rnd(0,W); } ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill(); });
     ctx.globalAlpha=1;
-    if(t>3.6&&!typed){ typed=true; let i=0; const iv=setInterval(()=>{ if(id!==pinoId){ clearInterval(iv); return; } tx.textContent=r.x.slice(0,++i); if(i>=r.x.length) clearInterval(iv); },40); }
+    if(t>3.6&&!typed){ typed=true; let i=0; const iv=setInterval(()=>{ if(id!==pinoId){ clearInterval(iv); return; } tx.textContent=r.x.slice(0,++i); if(i>=r.x.length){ clearInterval(iv); if(r.final) finPino(r,tx,id); } },40); }
     pinoRaf=requestAnimationFrame(frame);
   }
   pinoRaf=requestAnimationFrame(frame);
@@ -599,13 +634,28 @@ function waffle(e,r){
 }
 let cdPrev=null;
 function cuenta(ini){
-  const y=hoy(), dias=Math.round((new Date(ANIO,11,25)-new Date(y.getFullYear(),y.getMonth(),y.getDate()))/864e5), n=$("cdn");
+  const y=hoy(), dias=Math.round((new Date(ANIO,11,25)-new Date(y.getFullYear(),y.getMonth(),y.getDate()))/864e5), n=$("cdn"), listo=libre(25);
+  $("cd").classList.toggle("listo",listo);
+  if(dias<=0) $("cdp").textContent=listo?"Toca para abrir tu regalo 🎁":"Se abre a las 9:30 a. m.";
   if(ini){ const L=$("cdl"), C=["#ff4d4d","#ffd45e","#5bd0ff","#7dff9a","#ff8be0"]; for(let i=0;i<14;i++){ const b=document.createElement("i"); b.className="bulbo"; b.style.left=(i*7.4)+"%"; b.style.setProperty("--c",C[i%5]); b.style.setProperty("--d",(i*.12).toFixed(2)+"s"); b.style.setProperty("--t",(Math.random()*1.5).toFixed(2)+"s"); L.appendChild(b); } }
   if(dias===cdPrev) return; cdPrev=dias;
-  if(dias<=0){ n.textContent="🎄"; $("cds").textContent="¡Feliz"; $("cdd").textContent="Navidad!"; $("cdp").textContent="te amo, mi vida ♥"; return; }
+  if(dias<=0){ n.textContent="🎄"; $("cds").textContent="¡Feliz"; $("cdd").textContent="Navidad!"; return; }
   $("cds").textContent=dias===1?"Solo falta":"Solo faltan"; $("cdd").textContent=dias===1?"día":"días";
   n.classList.remove("pop2"); void n.offsetWidth; n.classList.add("pop2");
   let k=0; n.textContent=0; const t=setInterval(()=>{ k++; n.textContent=k; if(k>=dias) clearInterval(t); },Math.max(120,900/dias));
+}
+function abrirNavidad(){
+  if(!libre(25)){ const c=$("cd"); c.classList.remove("agita"); void c.offsetWidth; c.classList.add("agita"); aviso("Este regalo se abre el 25 de diciembre a las 9:30 a. m. 🔒"); return; }
+  pino(REGALOS[25]);
+}
+$("cd").onclick=abrirNavidad; $("cd").onkeydown=e=>{ if(e.key==="Enter"||e.key===" ") abrirNavidad(); };
+function finPino(r,tx,id){
+  const g=document.createElement("div"); g.className="regalo"; g.style.cssText="margin:14px auto -24px;cursor:pointer;transform:scale(.8);transform-origin:50% 0";
+  g.innerHTML='<div class="tapa"><div class="lazo"></div></div><div class="caja"></div>';
+  const n=document.createElement("p"); n.className="nota"; n.style.cssText="color:var(--crema);margin-top:8px"; n.textContent="Toca el regalo";
+  tx.append(g,n);
+  g.onclick=()=>{ if(g.classList.contains("abre")) return; g.classList.add("abre"); n.remove();
+    setTimeout(()=>{ if(id!==pinoId) return; const m=document.createElement("p"); m.className="pfinal"; m.textContent=r.final; tx.appendChild(m); },900); };
 }
 function casaSVG(){
   let s='<svg viewBox="0 0 300 270" aria-hidden="true"><defs><radialGradient id="lz"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd778" stop-opacity="0"/></radialGradient></defs>';
@@ -632,6 +682,30 @@ function casa(r){
   $("cscene").innerHTML=casaSVG(); $("ctxt").innerHTML="";
   if(!ov.querySelector(".cf")) for(let i=0;i<30;i++){ const f=document.createElement("i"); f.className="cf"; f.style.left=Math.random()*100+"%"; f.style.animationDuration=(7+Math.random()*9)+"s"; f.style.animationDelay=(-Math.random()*12)+"s"; ov.appendChild(f); }
   setTimeout(()=>{ if(id!==casaId) return; const t=document.createElement("div"); t.className="tarjeta"; t.textContent=r.x; $("ctxt").appendChild(t); },2600);
+}
+function trineoSVG(){
+  const ciervo=(x,dl)=>`<g transform="translate(${x},40)"><g transform="translate(-18,38)"><g class="pata" style="animation-delay:${dl}s"><path d="M0,0 L-3,28" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/></g></g><g transform="translate(-26,38)"><g class="pata" style="animation-delay:${dl+.2}s"><path d="M0,0 L-3,28" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/></g></g><g transform="translate(14,38)"><g class="pata" style="animation-delay:${dl+.1}s"><path d="M0,0 L4,28" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/></g></g><g transform="translate(22,38)"><g class="pata" style="animation-delay:${dl+.3}s"><path d="M0,0 L4,28" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/></g></g><ellipse cx="0" cy="30" rx="32" ry="14" fill="#8a5a33"/><circle cx="-33" cy="26" r="5" fill="#fff"/><path d="M20,24 Q30,6 40,4 L47,13 Q34,20 28,36Z" fill="#8a5a33"/><ellipse cx="49" cy="8" rx="11" ry="7" transform="rotate(-10 49 8)" fill="#9a6a3f"/><circle cx="59" cy="9" r="2.6" fill="#3b2412"/><circle cx="52" cy="5" r="1.4" fill="#2b1a0c"/><ellipse cx="41" cy="0" rx="4" ry="2.4" fill="#8a5a33" transform="rotate(-35 41 0)"/><path d="M45,0 q-5,-14 4,-21 M47,-10 q8,-3 11,-10 M41,-3 q-8,-6 -6,-15" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round"/><path d="M22,20 Q30,28 36,22" fill="none" stroke="#c3202c" stroke-width="3"/><circle cx="29" cy="27" r="3.4" fill="#f6c23e"/></g>`;
+  let s='<svg viewBox="-90 -40 540 200" aria-hidden="true">';
+  [[-30,58,3.2],[-45,64,2.4],[-58,52,3.6],[-72,62,2.2],[-84,56,2.8]].forEach(([x,y,r],i)=>{ s+=`<circle class="tchis" style="animation-delay:${i*.2}s" cx="${x}" cy="${y+40}" r="${r}" fill="#f6c23e"/>`; });
+  s+=ciervo(385,0)+ciervo(290,.15);
+  s+='<g transform="translate(0,40)"><path d="M131,0 L240,36 M131,0 L335,36" stroke="#d9b25f" stroke-width="1.4" fill="none"/><path d="M-8,78 H150 q18,0 18,-16 M-8,78 q-10,0 -10,-14 M30,78 V62 M125,78 V62" fill="none" stroke="#d9b25f" stroke-width="5" stroke-linecap="round"/>';
+  s+='<path d="M20,26 Q6,-8 36,-18 Q66,-8 54,26Z" fill="#8b5a2b"/><rect x="24" y="-26" width="14" height="14" fill="#2f9d66" transform="rotate(-12 31 -19)"/><rect x="40" y="-32" width="14" height="14" fill="#4a90d9" transform="rotate(8 47 -25)"/><path d="M47,-32 V-18 M40,-25 H54" stroke="#fff" stroke-width="2"/>';
+  s+='<path d="M0,26 L146,26 Q168,26 162,48 Q150,66 128,66 H30 Q0,66 0,26Z" fill="#c3202c"/><path d="M0,26 H146" stroke="#f6c23e" stroke-width="4" fill="none"/>';
+  s+='<rect x="78" y="-4" width="34" height="32" rx="9" fill="#d62839"/><rect x="78" y="14" width="34" height="4" fill="#3b2412"/><circle cx="95" cy="-14" r="10" fill="#f5cba7"/><ellipse cx="95" cy="-6" rx="10" ry="8" fill="#fff"/><circle cx="91" cy="-16" r="1.3" fill="#3b2412"/><circle cx="99" cy="-16" r="1.3" fill="#3b2412"/><circle cx="95" cy="-12" r="2" fill="#e58a8a"/><polygon points="84,-20 107,-20 102,-42" fill="#d62839"/><rect x="83" y="-22" width="26" height="7" rx="3.5" fill="#fff"/><circle cx="103" cy="-43" r="4.5" fill="#fff"/><path d="M108,8 L131,0" stroke="#d62839" stroke-width="8" stroke-linecap="round"/><circle cx="132" cy="0" r="4.2" fill="#f5cba7"/></g>';
+  return s+'</svg>';
+}
+let triId=0;
+function cerrarTri(){ triId++; $("trineo").classList.remove("on"); }
+$("xtri").onclick=cerrarTri;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarTri(); });
+function trineo(r){
+  const id=++triId, ov=$("trineo"); ov.classList.add("on"); ov.scrollTop=0;
+  $("tstage").innerHTML='<div class="cruza"><div class="bob">'+trineoSVG()+'</div></div>'; $("ttx").innerHTML="";
+  if(!ov.querySelector(".es")){
+    for(let i=0;i<70;i++){ const e=document.createElement("i"); e.className="es"; e.style.left=Math.random()*100+"%"; e.style.top=Math.random()*60+"%"; e.style.animationDelay=(Math.random()*2).toFixed(2)+"s"; ov.appendChild(e); }
+    for(let i=0;i<30;i++){ const f=document.createElement("i"); f.className="cf"; f.style.left=Math.random()*100+"%"; f.style.animationDuration=(7+Math.random()*9)+"s"; f.style.animationDelay=(-Math.random()*12)+"s"; ov.appendChild(f); }
+  }
+  setTimeout(()=>{ if(id!==triId) return; const t=document.createElement("div"); t.className="tarjeta"; t.textContent=r.x; $("ttx").appendChild(t); },2200);
 }
 function sobre(e,r){
   const s=document.createElement("div"); s.className="sobre";
